@@ -1,0 +1,142 @@
+---
+title: "Water Potability Data Analysis Report"
+author: "R Data Analysis"
+date: "`r format(Sys.Date())`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## 1. Load Data
+
+The raw water potability dataset is loaded from `vendored_data/water_potability.csv` using base R.
+
+```{r load-data}
+data_path <- "vendored_data/water_potability.csv"
+df <- read.csv(data_path, stringsAsFactors = FALSE)
+```
+
+## 2. Dimensions and Structure
+
+```{r dimensions}
+cat("Number of rows:", nrow(df), "\n")
+cat("Number of columns:", ncol(df), "\n")
+cat("\nColumn names:\n")
+print(colnames(df))
+
+cat("\nStructure of the data:\n")
+str(df)
+```
+
+```{r head-data}
+cat("First 6 rows of the data:\n")
+print(head(df))
+```
+
+## 3. Missing Values
+
+We check how many missing (`NA`) values are present in each column and in total.
+
+```{r missing-values}
+missing_counts <- sapply(df, function(x) sum(is.na(x)))
+cat("Missing values per column:\n")
+print(missing_counts)
+
+cat("\nTotal missing values in the dataset:", sum(missing_counts), "\n")
+cat("Rows that contain at least one missing value:", sum(!complete.cases(df)), "\n")
+cat("Rows with complete cases:", sum(complete.cases(df)), "\n")
+```
+
+## 4. Summary Statistics
+
+Basic summary statistics (min, max, mean, median, quartiles) for every variable.
+
+```{r summary-stats}
+summary(df)
+```
+
+## 5. Target Variable Distribution
+
+The target column is `Potability` (0 = not potable, 1 = potable). We examine its distribution.
+
+```{r target-distribution}
+cat("Distribution of Potability:\n")
+print(table(df$Potability))
+
+cat("\nProportion of each class:\n")
+print(prop.table(table(df$Potability)))
+```
+
+```{r target-plot, echo=FALSE}
+barplot(table(df$Potability),
+        main = "Potability Distribution",
+        xlab = "Potability (0 = No, 1 = Yes)",
+        ylab = "Count",
+        col = c("lightcoral", "lightgreen"))
+```
+
+## 6. Correlation Matrix
+
+We compute the correlation matrix among the numeric features using `cor()` to see how variables relate to each other.
+
+```{r correlation-matrix, echo=FALSE, fig.width=8, fig.height=7, fig.path="graphs/"}
+library(ggplot2)
+library(reshape2)
+
+cor_matrix <- cor(df[, -ncol(df)], use = "complete.obs")
+
+# Convert matrix to long format for ggplot2
+cor_melt <- melt(cor_matrix)
+colnames(cor_melt) <- c("Var1", "Var2", "value")
+
+# Heatmap with white = near zero, red = strong positive correlation
+# Values shown inside each cell
+ggplot(cor_melt, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(value, 2)), size = 3) +
+  scale_fill_gradient2(low = "white", mid = "white", high = "red",
+                       midpoint = 0, name = "Correlation") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.title = element_blank()) +
+  labs(title = "Correlation Matrix Heatmap")
+```
+
+The correlation matrix is saved to `graphs/correlation_matrix.csv`.
+
+```{r save-corr, echo=FALSE}
+if (!dir.exists("graphs")) dir.create("graphs")
+write.csv(cor_matrix, "graphs/correlation_matrix.csv")
+```
+
+## 7. Scatterplot Matrix
+
+```{r scatterplot-matrix-plot, echo=FALSE, fig.width=8, fig.height=8, fig.path="graphs/"}
+pairs(df[, c("ph", "Hardness", "Solids", "Turbidity")],
+      main = "Scatterplot Matrix (selected features)",
+      pch = 19, cex = 0.5, col = df$Potability + 1)
+```
+
+## 8. Histograms
+
+A histogram is shown for each numeric feature.
+
+```{r histograms-plot, echo=FALSE, fig.width=7, fig.height=5, fig.path="graphs/hist_"}
+for (colname in colnames(df)[-ncol(df)]) {
+  hist(df[[colname]], main = paste("Histogram of", colname),
+       xlab = colname, col = "skyblue", border = "white")
+}
+```
+
+## 9. Conclusion
+
+This report covered a basic exploratory analysis of the water potability dataset:
+- Dimensions: `r nrow(df)` rows and `r ncol(df)` columns.
+- Missing values were identified in several columns (`ph`, `Sulfate`, `Trihalomethanes`).
+- Summary statistics describe the central tendency and spread of each variable.
+- The `Potability` target is imbalanced, with more non-potable samples.
+- A correlation matrix shows relationships between features.
+
+The data is now understood and ready for the next step: handling missing values and preparing a clean dataset for modeling.
