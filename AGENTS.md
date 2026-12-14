@@ -21,7 +21,7 @@ Read [shared_data/trainval.csv](shared_data/trainval.csv) and [shared_data/test.
 |---|---|
 | XGBoost | Implemented and trained. The [model README](Py_models/water_xgboost/README.md) contains run commands, tuning ranges, test metrics and the batch CSV demo. Its [prediction file](Py_models/water_xgboost/results/predictions.csv) is ready to join. |
 | Random Forest, KNN, Logistic Regression | Assigned to teammates. Their implementations and test predictions were absent from this checkout when this handoff was written. Check for newer work before starting another implementation. |
-| Fifth model | Still to be confirmed. The demo rubric requires at least five compared models. RBF SVM is one option listed in the introduction. |
+| Decision Tree | Implemented in [Py_models/decision_tree](Py_models/decision_tree/README.md). It uses the shared split, four-fold stratified Bayesian tuning, an out-of-fold Youden threshold and exports TEST probabilities for the team comparison. |
 
 ## Deliverables for each remaining model
 
@@ -31,10 +31,10 @@ Read [shared_data/trainval.csv](shared_data/trainval.csv) and [shared_data/test.
 
 ## Assemble the demo
 
-From `Py_models/water_xgboost/`, run the following with the actual paths to the four other prediction files. The script loads XGBoost predictions automatically, checks the 403 IDs and their labels, and writes the joined predictions and combined square ROC and precision–recall plots under `results/`.
+From `Py_models/water_xgboost/`, run the following with the actual paths to the other prediction files, including Decision Tree. The script loads XGBoost predictions automatically, checks the 403 IDs and their labels, and writes the joined predictions and combined square ROC and precision–recall plots under `results/`.
 
 ```bash
-python evaluate.py path/to/rf.csv path/to/knn.csv path/to/logit.csv path/to/fifth.csv
+python evaluate.py path/to/rf.csv path/to/knn.csv path/to/logit.csv ../decision_tree/results/predictions.csv
 ```
 
 The script's confusion matrix and output histogram are specific to XGBoost. For the final presentation, show the selected best model's test confusion matrix in counts and its overlapping score histogram by true class. Include the data setup and class-conditional EDA, name each member's actual model, language, library and LLM assistance, and rehearse the batch CSV demo within the team's 20-minute presentation.

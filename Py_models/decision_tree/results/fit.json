@@ -1,0 +1,19 @@
+{
+  "library": "scikit-learn 1.10.0",
+  "folds": 4,
+  "search": "Gaussian-process Bayesian optimization: 8 seeded random trials + 16 expected-improvement trials",
+  "best_validation_roc_auc": 0.6394000771604937,
+  "selected_parameters": {
+    "criterion": "gini",
+    "max_depth": 10,
+    "min_samples_split": 4,
+    "min_samples_leaf": 4,
+    "ccp_alpha": 0.0017978981401633339,
+    "cv_roc_auc": 0.6394000771604937
+  },
+  "threshold_method": "Youden J (sensitivity + specificity - 1) on out-of-fold TRAINVAL probabilities",
+  "threshold": 0.3170731707317073,
+  "test_accuracy": 0.598014888337469,
+  "test_cohen_kappa": 0.20020091145195273,
+  "test_f1_potable": 0.5621621621621622
+}
