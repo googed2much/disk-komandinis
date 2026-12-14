@@ -1,0 +1,7 @@
+{
+  "learning_rate": 0.049215037666949,
+  "n_estimators": 128,
+  "max_depth": 8,
+  "cv_roc_auc": 0.6735532407407407,
+  "threshold": 0.418889582157135
+}

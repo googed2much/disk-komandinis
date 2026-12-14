@@ -1,0 +1,9 @@
+fastapi==0.135.1
+matplotlib==3.10.8
+numpy==2.4.6
+pandas==3.0.1
+scikit-learn==1.8.0
+scipy==1.16.3
+uvicorn==0.41.0
+xgboost-cpu==3.2.0 ; platform_machine == "x86_64" and sys_platform == "linux"
+xgboost==3.2.0 ; platform_machine != "x86_64" or sys_platform != "linux"
