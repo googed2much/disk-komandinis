@@ -1,0 +1,42 @@
+{
+  "model": "KNN",
+  "library": "scikit-learn 1.6.1",
+  "features": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity",
+    "solids_per_conductivity"
+  ],
+  "estimator": "KNeighborsClassifier",
+  "seed": 42,
+  "folds": 4,
+  "search": "Bayesian optimization, 8 initial and 16 expected improvement trials",
+  "selected_parameters": {
+    "n_neighbors": 61,
+    "weights": "distance",
+    "p": 2
+  },
+  "best_validation_roc_auc": 0.6576260288065843,
+  "threshold_method": "Youden J on out-of-fold TRAINVAL scores",
+  "threshold": 0.38408463413400473,
+  "score_method": "predict_proba[:, 1]",
+  "tn": 152,
+  "fp": 88,
+  "fn": 71,
+  "tp": 92,
+  "test_roc_auc": 0.6712167689161554,
+  "test_pr_auc": 0.6022972018976811,
+  "test_accuracy": 0.6054590570719603,
+  "test_cohen_kappa": 0.1944964738714503,
+  "test_f1_potable": 0.5364431486880467,
+  "sensitivity": 0.5644171779141104,
+  "specificity": 0.6333333333333333,
+  "ppv": 0.5111111111111111,
+  "npv": 0.6816143497757847
+}

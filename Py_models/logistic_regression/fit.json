@@ -1,0 +1,41 @@
+{
+  "model": "LogisticRegression",
+  "library": "scikit-learn 1.6.1",
+  "features": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity",
+    "solids_per_conductivity"
+  ],
+  "estimator": "LogisticRegression",
+  "seed": 42,
+  "folds": 4,
+  "search": "Bayesian optimization, 8 initial and 16 expected improvement trials",
+  "selected_parameters": {
+    "degree": 2,
+    "C": 0.31622776601683794
+  },
+  "best_validation_roc_auc": 0.6869277263374486,
+  "threshold_method": "Youden J on out-of-fold TRAINVAL scores",
+  "threshold": 0.4883990662916205,
+  "score_method": "predict_proba[:, 1]",
+  "tn": 209,
+  "fp": 31,
+  "fn": 92,
+  "tp": 71,
+  "test_roc_auc": 0.727402862985685,
+  "test_pr_auc": 0.6776990189786686,
+  "test_accuracy": 0.6947890818858561,
+  "test_cohen_kappa": 0.3259861577580463,
+  "test_f1_potable": 0.5358490566037736,
+  "sensitivity": 0.43558282208588955,
+  "specificity": 0.8708333333333333,
+  "ppv": 0.696078431372549,
+  "npv": 0.6943521594684385
+}
