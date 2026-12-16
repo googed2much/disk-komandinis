@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water Quality Detection</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+      color: #172f39;
+      background: #edf4f5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 76rem; margin: auto; padding: 3rem clamp(1rem, 4vw, 3rem); }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 1.35rem; }
+    p { margin: .55rem 0 0; }
+    .card { margin-top: 1.4rem; border: 1px solid #d5e2e4; border-radius: 1rem; background: white; }
+    .upload, .result-heading { padding: clamp(1rem, 3vw, 1.65rem); }
+    .muted { color: #48606a; }
+    .controls, .upload-form { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+    .controls { margin-top: 1rem; }
+    input { max-width: 100%; font: inherit; }
+    input::file-selector-button, button {
+      padding: .6rem .9rem;
+      border: 1px solid #aac2c6;
+      border-radius: .5rem;
+      background: #f4f8f9;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button { border-color: #145664; background: #145664; color: white; font-weight: 650; }
+    button:hover { background: #0e4350; }
+    .sample-button { border-color: #aac2c6; background: #f4f8f9; color: #145664; }
+    .sample-button:hover { background: #e4eff1; }
+    .error { padding: .65rem .85rem; border-radius: .5rem; background: #fff1ed; color: #862615; }
+    .table-wrap { overflow-x: auto; border-radius: 0 0 1rem 1rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .7rem 1rem; border-top: 1px solid #e0eaeb; white-space: nowrap; }
+    thead th { background: #f4f8f9; font-size: .88rem; }
+    .accuracy { display: block; font-size: .8rem; font-weight: normal; font-variant-numeric: tabular-nums; }
+    tbody th { white-space: normal; overflow-wrap: anywhere; min-width: 5rem; max-width: 14rem; }
+    .prediction { display: inline-flex; gap: .5rem; align-items: baseline; padding: .25rem .55rem;
+      border-radius: .4rem; background: #eff3f5; color: #374c57; font-size: .85rem; }
+    .potable { background: #d9f3e5; color: #145334; }
+    .probability { font-variant-numeric: tabular-nums; }
+    .filename { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Water Quality Detection</h1>
+      <p class="muted">Compare potability predictions from five models for each water sample.</p>
+    </header>
+
+    <section class="card upload" aria-labelledby="upload-title">
+      <h2 id="upload-title"><label for="file">Upload measurements</label></h2>
+      <p id="file-help" class="muted">Use a comma-separated UTF-8 CSV with the nine measurements in their original units. Include a target or Potability column to show the actual class.</p>
+      <div class="controls">
+        <form class="upload-form" method="post" action="{{ url_for('predict') }}" enctype="multipart/form-data">
+          <input id="file" name="file" type="file" accept=".csv,text/csv" aria-describedby="file-help" required>
+          <button type="submit">Run predictions</button>
+        </form>
+        <form method="post" action="{{ url_for('run_sample') }}">
+          <button class="sample-button" type="submit">Run sample</button>
+        </form>
+      </div>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    </section>
+
+    {% if rows %}
+    <section class="card" aria-labelledby="result-title">
+      <header class="result-heading">
+        <h2 id="result-title">Predictions</h2>
+        <p class="muted"><strong>{{ rows | length }}</strong> samples from <span class="filename">{{ filename }}</span>. Each row shows the predicted class and probability of class 1.</p>
+        <p class="muted">Accuracy is the percentage of labeled samples the model classified correctly.</p>
+      </header>
+      <div class="table-wrap" role="region" aria-labelledby="result-title" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Sample ID</th>
+              <th scope="col">Actual class</th>
+              {% for model in model_scores %}
+              <th scope="col">
+                {{ model.name }}
+                <span class="accuracy muted">
+                  {% if labeled_count %}
+                  Accuracy {{ "%.1f" | format(100 * model.correct / labeled_count) }}% ({{ model.correct }}/{{ labeled_count }})
+                  {% else %}
+                  Accuracy unavailable
+                  {% endif %}
+                </span>
+              </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <th scope="row">{{ row.id }}</th>
+              <td class="actual-class">
+                {% if row.actual_class == 1 %}Potable (1)
+                {% elif row.actual_class == 0 %}Not potable (0)
+                {% else %}<span class="muted">Not provided</span>
+                {% endif %}
+              </td>
+              {% for prediction in row.predictions %}
+              <td>
+                <span class="prediction{% if prediction.potable %} potable{% endif %}">
+                  <strong>{{ "Potable" if prediction.potable else "Not potable" }}</strong>
+                  <span class="probability">{{ "%.1f" | format(prediction.probability * 100) }}%</span>
+                </span>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
